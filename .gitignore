@@ -54,3 +54,13 @@ build/
 
 ### Mac OS ###
 .DS_Store
+### 运行产物（补充）###
+volumes/
+.screenshots/
+
+### 前端依赖与构建产物（构建结果会同步进 src/main/resources/static）###
+frontend/node_modules/
+frontend/dist/
+
+### 临时脚本与调试输出 ###
+_tmp_*
