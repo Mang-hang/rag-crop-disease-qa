@@ -1,0 +1,365 @@
+/* ==========================================================================
+   全局样式：设计令牌 + 基础重置 + Element Plus 主题 + 登录/注册外壳
+   配色：深绿（专业 / 农业科技）+ 麦黄（点缀）
+   ========================================================================== */
+
+:root {
+  /* 品牌绿 */
+  --brand-900: #0d3b22;
+  --brand-700: #1f6f43;
+  --brand-600: #2a8a55;
+  --brand-500: #35a06a;
+  --brand-100: #d7ebe0;
+  --brand-50: #eef8f1;
+
+  /* 麦黄点缀 */
+  --wheat: #e8a33d;
+  --wheat-soft: #fdf3e3;
+
+  /* 文本与线条 */
+  --ink: #14251a;
+  --ink-2: #45564b;
+  --ink-3: #79897e;
+  --line: #e2ebe4;
+  --line-soft: #eef3ee;
+  --bg: #f4f8f4;
+  --surface: #ffffff;
+
+  /* 圆角与阴影 */
+  --radius-lg: 22px;
+  --radius-md: 14px;
+  --radius-sm: 10px;
+  --shadow-card: 0 12px 30px -18px rgba(16, 58, 34, 0.35);
+  --shadow-float: 0 18px 44px -22px rgba(16, 58, 34, 0.42);
+
+  /* Element Plus 主色改为品牌绿 */
+  --el-color-primary: #1f6f43;
+  --el-color-primary-light-3: #4f9268;
+  --el-color-primary-light-5: #7cab8e;
+  --el-color-primary-light-7: #b0ccbc;
+  --el-color-primary-light-8: #cddfd4;
+  --el-color-primary-light-9: #e7f2ea;
+  --el-color-primary-dark-2: #185834;
+
+  --el-color-success: #2a8a55;
+  --el-color-success-light-3: #54a276;
+  --el-color-success-light-5: #80bb9b;
+  --el-color-success-light-7: #b3d4c1;
+  --el-color-success-light-8: #cbe2d4;
+  --el-color-success-light-9: #e8f3ec;
+  --el-color-success-dark-2: #216b42;
+
+  --el-color-warning: #d98a1f;
+  --el-color-warning-light-9: #fdf3e3;
+
+  --el-border-radius-base: 10px;
+  --el-text-color-primary: #14251a;
+  --el-text-color-regular: #45564b;
+  --el-border-color-lighter: #e8efe9;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--bg);
+  font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, -apple-system,
+    'Segoe UI', Roboto, sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#app {
+  max-width: none;
+  padding: 0;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--brand-700);
+  text-decoration: none;
+}
+
+::selection {
+  background: var(--brand-100);
+}
+
+/* 细滚动条 */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: #cfdcd2;
+  border-radius: 8px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #b6c8bb;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* ---------- Element Plus 统一微调 ---------- */
+.el-button {
+  border-radius: 10px;
+  font-weight: 500;
+}
+.el-button.is-round {
+  border-radius: 999px;
+}
+.el-card {
+  border-radius: var(--radius-md);
+  border-color: var(--line);
+}
+.el-tag {
+  border-radius: 999px;
+}
+.el-input__wrapper {
+  border-radius: 10px;
+}
+.el-drawer__header {
+  margin-bottom: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line-soft);
+  color: var(--ink);
+  font-weight: 600;
+}
+.el-pagination.is-background .btn-next,
+.el-pagination.is-background .btn-prev,
+.el-pagination.is-background .el-pager li {
+  border-radius: 8px;
+}
+
+/* ==========================================================================
+   登录 / 注册外壳（Login.vue、RegisterView.vue 共用）
+   ========================================================================== */
+.auth-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 20px;
+  background:
+    radial-gradient(900px 480px at 10% 6%, rgba(53, 160, 106, 0.16), transparent 62%),
+    radial-gradient(720px 420px at 92% 94%, rgba(232, 163, 61, 0.16), transparent 64%),
+    linear-gradient(180deg, #f3f8f3, #edf4eb);
+}
+
+.auth-card {
+  display: grid;
+  grid-template-columns: 0.95fr 1fr;
+  width: 100%;
+  max-width: 880px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: 0 30px 70px -32px rgba(13, 59, 34, 0.45);
+}
+
+/* 左侧品牌面板 */
+.auth-visual {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 26px;
+  padding: 38px 34px;
+  color: #fff;
+  background: linear-gradient(155deg, #0f3d24, #1f6f43 60%, #2f8f5c);
+}
+.auth-visual::before {
+  content: '';
+  position: absolute;
+  width: 300px;
+  height: 300px;
+  right: -110px;
+  bottom: -120px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(232, 163, 61, 0.42), transparent 68%);
+}
+.auth-visual::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.13) 1px, transparent 1px);
+  background-size: 20px 20px;
+  opacity: 0.5;
+  pointer-events: none;
+}
+.auth-visual > * {
+  position: relative;
+  z-index: 1;
+}
+
+.auth-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.auth-brand-mark {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+.auth-brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.35;
+}
+.auth-brand-text b {
+  font-size: 14.5px;
+  font-weight: 600;
+}
+.auth-brand-text span {
+  font-size: 10px;
+  letter-spacing: 1.8px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.auth-headline {
+  font-size: 26px;
+  line-height: 1.5;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+.auth-headline em {
+  font-style: normal;
+  color: #f3c877;
+}
+
+.auth-points {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 20px;
+}
+.auth-point {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.82);
+}
+.auth-point i {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  margin-top: 1px;
+  display: grid;
+  place-items: center;
+  font-size: 10px;
+  font-style: normal;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  color: #f3c877;
+}
+
+.auth-visual-foot {
+  font-size: 10.5px;
+  letter-spacing: 1.4px;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+/* 右侧表单 */
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 44px 42px 34px;
+}
+.auth-title {
+  font-size: 23px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.auth-subtitle {
+  margin: 6px 0 26px;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+.auth-field {
+  margin-bottom: 16px;
+}
+.auth-field > label {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+.auth-field .el-input__wrapper {
+  padding: 2px 14px;
+  background: #f8fbf8;
+  box-shadow: 0 0 0 1px var(--line) inset;
+  border-radius: 11px;
+}
+.auth-field .el-input__wrapper.is-focus {
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--brand-600) inset;
+}
+.auth-submit {
+  width: 100%;
+  height: 46px;
+  margin-top: 8px;
+  border: none;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 4px;
+  background: linear-gradient(135deg, var(--brand-600), var(--brand-700));
+  box-shadow: 0 14px 26px -16px rgba(31, 111, 67, 0.9);
+}
+.auth-submit:hover {
+  filter: brightness(1.06);
+}
+.auth-switch {
+  margin-top: 18px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+@media (max-width: 860px) {
+  .auth-card {
+    grid-template-columns: 1fr;
+    max-width: 430px;
+  }
+  .auth-visual {
+    display: none;
+  }
+  .auth-form {
+    padding: 34px 26px 26px;
+  }
+}

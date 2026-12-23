@@ -1,0 +1,56 @@
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+.kotlin
+
+### 本地敏感配置（数据库密码、API Key）###
+application-local.yml
+**/application-local.yml
+
+### 运行产物 ###
+uploads/
+logs/
+volumes/
+.screenshots/
+
+### 前端依赖与构建产物（构建结果会同步进 src/main/resources/static）###
+frontend/node_modules/
+frontend/dist/
+
+### 临时脚本与调试输出 ###
+_tmp_*
+
+### IntelliJ IDEA ###
+.idea/modules.xml
+.idea/jarRepositories.xml
+.idea/compiler.xml
+.idea/libraries/
+*.iws
+*.iml
+*.ipr
+
+### Eclipse ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### VS Code ###
+.vscode/
+
+### Mac OS ###
+.DS_Store

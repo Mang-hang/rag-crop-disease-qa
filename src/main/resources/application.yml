@@ -1,0 +1,93 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /
+
+spring:
+  application:
+    name: nongshitong
+  # 本地敏感配置：数据库账号密码、DashScope key、高德 key 都放 application-local.yml，
+  # 该文件已在 .gitignore 里，不进版本库。optional 表示文件不存在时仍能启动（但 key 缺失会报错）
+  config:
+    import: optional:classpath:application-local.yml
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/nongshitong?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+
+  # spring-ai-starter-model-openai 启动时会创建 OpenAI 相关 Bean，
+  # 必须提供 api-key，否则报 "At least one credential source must be specified"。
+  # chat 和 embedding 都走 DashScope（同一个 DashScope 账号，OpenAI 兼容接口）。
+  ai:
+    openai:
+      api-key: ${ai.dashscope.api-key}
+      base-url: ${ai.dashscope.base-url}
+      chat:
+        options:
+          model: ${ai.dashscope.model}
+          temperature: 0.2        # 病虫害识别要客观，温度调低
+      # embedding 单独一套配置：虽然 chat 也走 DashScope，但 embedding 模型不同、维度不同
+      # Spring AI 2.0 会把 embedding.api-key/base-url/model/dimensions 当成独立的 embedding 接口
+      embedding:
+        api-key: ${ai.dashscope.api-key}
+        base-url: ${ai.dashscope.base-url}   # 结尾的 /v1 别省，OpenAI SDK 会再拼 /embeddings
+        model: text-embedding-v3
+        dimensions: 1024                    # 必须和 milvus.embedding-dimension 一致，改了只能删 collection 重灌
+
+    # 向量库：默认关闭，保证没装 Milvus 时项目也能正常启动。
+    # 要启用就加启动参数 --spring.profiles.active=milvus（见 application-milvus.yml）
+    vectorstore:
+      type: none
+
+    # 多轮对话记忆：存到哪里、用什么方言建表
+    # 框架会在首次启动时自动建 SPRING_AI_CHAT_MEMORY 表（CREATE TABLE IF NOT EXISTS，幂等）
+    chat:
+      memory:
+        repository:
+          jdbc:
+            initialize-schema: always
+            platform: mysql          # 必须写 mysql，写 mariadb 建索引那句语法会挂
+            continue-on-error: true  # 建表失败也不让整个服务起不来
+
+  # 图片上传的硬边界：Spring Boot 默认只有 1MB，不配这项手机照片必被拒
+  # 注意必须放在 spring 下，不是 spring.ai 下
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema.sql
+      continue-on-error: true
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    # 默认不打印 SQL；排查问题时可临时改成 org.apache.ibatis.logging.slf4j.Slf4jImpl
+    log-impl: org.apache.ibatis.logging.nologging.NoLoggingImpl
+  global-config:
+    db-config:
+      id-type: auto
+
+# 业务侧 AI 配置：base-url / model 可以提交，api-key 放在 application-local.yml
+ai:
+  dashscope:
+    base-url: https://dashscope.aliyuncs.com/compatible-mode/v1
+    # 必须选支持视觉的模型，否则 /api/ai/identify 传图会失败（qwen3-vl-plus 支持图文）
+    model: qwen3-vl-plus
+
+# 业务配置
+app:
+  # 上传图片的落盘目录（相对运行目录；也可以写绝对路径如 D:/nongda/uploads）
+  upload-dir: uploads
+  # AI 接口限流：每个用户每分钟最多请求次数，超了返回 429，防止误刷把额度烧光
+  rate-limit:
+    per-minute: 20
+  # RAG 检索增强（仅在 milvus profile 下生效，默认 profile 下这些参数被忽略）
+  rag:
+    top-k: 6                      # 最终交给模型的片段数
+    similarity-threshold: 0.3     # 低于 0.3 的片段直接丢（DashScope 中文 embedding 相似度普遍 0.3~0.5）
+    candidate-multiplier: 3       # 先取 top-k×3 个候选再重排：去重、按病害聚簇、按问题意图加权
+    multi-query: true             # 多查询检索开关（任务六）
+

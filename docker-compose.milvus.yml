@@ -1,0 +1,61 @@
+# Milvus 单机版 + Attu 可视化管理界面
+#
+# 启动：docker compose -f docker-compose.milvus.yml up -d
+# 停止：docker compose -f docker-compose.milvus.yml down
+# 数据：./volumes/milvus（删容器不丢）
+#
+# 说明：官方 compose 需要 etcd + minio 两个额外容器，但这两个镜像在国内
+# 镜像站都被拒绝拉取。这里改用 Milvus 2.4 自带的两种能力：
+#   ETCD_USE_EMBED=true      -> 用进程内嵌入式 etcd，省掉 etcd 容器
+#   COMMON_STORAGETYPE=local -> 数据写本地磁盘，省掉 minio 容器
+# 效果一样，但只需要一个 Milvus 容器。
+#
+# 端口：
+#   19530  Milvus gRPC（后端 Spring AI 连这个）
+#   9091   Milvus 健康检查
+#   8000   Attu 网页     浏览器打开 http://localhost:8000
+
+services:
+  standalone:
+    container_name: milvus-standalone
+    image: milvusdb/milvus:v2.4.13
+    command: ["milvus", "run", "standalone"]
+    security_opt:
+      - seccomp:unconfined
+    environment:
+      # 嵌入式 etcd：milvus 进程内部自己跑一个 etcd，不再连外部 etcd 容器
+      ETCD_USE_EMBED: "true"
+      ETCD_DATA_DIR: /var/lib/milvus/etcd
+      # 本地磁盘存储：不再需要 minio/s3
+      COMMON_STORAGETYPE: local
+      LOCALSTORAGE_PATH: /var/lib/milvus/data
+      DEPLOY_MODE: STANDALONE
+    volumes:
+      # 用命名卷而不是 ./volumes 的 bind mount：
+      # Docker Desktop 里 bind mount D: 盘会卡住容器启动
+      - milvus-data:/var/lib/milvus
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9091/healthz"]
+      interval: 30s
+      start_period: 120s
+      timeout: 20s
+      retries: 5
+    ports:
+      - "19530:19530"
+      - "9091:9091"
+    restart: unless-stopped
+
+  attu:
+    container_name: milvus-attu
+    image: zilliz/attu:v2.4
+    environment:
+      MILVUS_URL: milvus-standalone:19530
+    ports:
+      - "8000:3000"
+    depends_on:
+      - standalone
+    restart: unless-stopped
+
+volumes:
+  milvus-data:
+    name: milvus-data

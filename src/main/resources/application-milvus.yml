@@ -1,0 +1,41 @@
+# 启用 Milvus 向量库的 profile：启动时加 --spring.profiles.active=milvus
+#
+# 效果：
+#   1. 自动在 Milvus 里建集合 pest_kb（1024 维，余弦相似度）
+#   2. DiseaseKbService 启动时自动把 resources/kb/*.md 切成向量灌进去
+#      （覆盖山西主要作物：玉米、小麦、苹果、梨、马铃薯、番茄）
+#   3. 打开 Attu 能直接看到 pest_kb 集合和里面的数据
+#   4. 病虫害诊断场景（module=pest）走 RetrievalAugmentationAdvisor，回答带【资料n】出处
+#
+# Milvus 地址支持环境变量覆盖（不用改代码就能指到虚拟机）：
+#   $env:MILVUS_HOST="11.0.1.19"; $env:MILVUS_PORT="19530"
+#   java -jar target/nongshitong-1.0-SNAPSHOT.jar --spring.profiles.active=milvus
+#
+# 注意：启动时 Milvus 必须可连，否则 VectorStore Bean 创建阶段会抛异常导致整个应用起不来。
+#       默认 profile（不加 --spring.profiles.active=milvus）下 vectorstore.type=none，完全不碰 Milvus，
+#       病虫害场景会在 AiController 里 try/catch 降级为普通问答。
+
+spring:
+  ai:
+    vectorstore:
+      type: milvus
+      milvus:
+        client:
+          # 默认连 VirtualBox 里的 Milvus 虚拟机；换机器时用环境变量覆盖 MILVUS_HOST 即可
+          host: ${MILVUS_HOST:192.168.128.128}
+          port: ${MILVUS_PORT:19530}
+        database-name: default
+        collection-name: pest_kb     # 病虫害知识库集合名；改了会重新灌库
+        initialize-schema: true      # 集合不存在时自动建
+        embedding-dimension: 1024    # 必须和 openai.embedding.dimensions 一致
+
+# RAG 参数（默认 profile 里这些参数也定义了但被忽略，这里可以覆盖）
+app:
+  rag:
+    top-k: 6
+    # Spring AI Milvus 的 score 语义：COSINE 下 score = 1 - distance（越大越相似）。
+    # 实测 DashScope text-embedding-v3 对中文农业文本的相似度普遍在 0.3~0.5，
+    # 阈值设 0.5 会把几乎所有结果过滤掉，降到 0.3 能保留有效命中。
+    similarity-threshold: 0.3
+    candidate-multiplier: 3
+    multi-query: true
